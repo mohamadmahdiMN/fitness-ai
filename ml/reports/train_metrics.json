@@ -1,0 +1,34 @@
+{
+  "accuracy": 1.0,
+  "n_train": 320,
+  "n_test": 80,
+  "classes": [
+    "ash_reshteh",
+    "burger",
+    "chelo_kebab_koobideh",
+    "fesenjan",
+    "ghormeh_sabzi",
+    "joojeh_kabab",
+    "pancakes",
+    "pizza",
+    "salad",
+    "sushi"
+  ],
+  "per_class_images": {
+    "ash_reshteh": 40,
+    "burger": 40,
+    "chelo_kebab_koobideh": 40,
+    "fesenjan": 40,
+    "ghormeh_sabzi": 40,
+    "joojeh_kabab": 40,
+    "pancakes": 40,
+    "pizza": 40,
+    "salad": 40,
+    "sushi": 40
+  },
+  "sources": [
+    "demo"
+  ],
+  "feature_version": 1,
+  "model_path": "C:\\Users\\Sinner\\Desktop\\fitness-ai\\project\\ml\\models\\food_model.pkl"
+}

@@ -1,0 +1,44 @@
+# FitAI full stack: plain PostgreSQL (PDF §4) + FastAPI backend.
+# Frontend runs separately: npm run dev  (set VITE_API_URL=http://localhost:8000)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: fitai
+      POSTGRES_PASSWORD: fitai
+      POSTGRES_DB: fitai
+    ports:
+      # Host 55432 avoids clashing with a locally installed PostgreSQL on 5432.
+      - "55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fitai -d fitai"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://fitai:fitai@db:5432/fitai
+      JWT_SECRET: ${JWT_SECRET:-fitai-dev-secret-change-in-production}
+      # Reuse the frontend .env Gemini key for the server-side coach (empty = rule coach only)
+      GEMINI_API_KEY: ${VITE_GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${VITE_GEMINI_MODEL:-gemini-3.5-flash-lite}
+      SEED_FOODS_SQL: /seed/seed_foods.sql
+      UPLOADS_DIR: /app/uploads
+      CORS_ORIGINS: http://localhost:5173,http://localhost:4173
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./db:/seed:ro
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    command: sh -c "python scripts/seed.py && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+volumes:
+  pgdata:
+  uploads:

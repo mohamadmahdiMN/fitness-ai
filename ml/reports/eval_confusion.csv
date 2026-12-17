@@ -1,0 +1,11 @@
+true\pred,ash_reshteh,burger,chelo_kebab_koobideh,fesenjan,ghormeh_sabzi,joojeh_kabab,pancakes,pizza,salad,sushi
+ash_reshteh,12,0,0,0,0,0,0,0,0,0
+burger,0,12,0,0,0,0,0,0,0,0
+chelo_kebab_koobideh,0,0,12,0,0,0,0,0,0,0
+fesenjan,0,0,0,12,0,0,0,0,0,0
+ghormeh_sabzi,0,0,0,0,12,0,0,0,0,0
+joojeh_kabab,0,0,0,0,0,12,0,0,0,0
+pancakes,0,0,0,0,0,0,12,0,0,0
+pizza,0,0,0,0,0,0,0,12,0,0
+salad,0,0,0,0,0,0,0,0,12,0
+sushi,0,0,0,0,0,0,0,0,0,12

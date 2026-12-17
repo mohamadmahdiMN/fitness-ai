@@ -1,0 +1,5 @@
+# Food-recognition training pipeline (separate from the serving backend venv if preferred)
+numpy>=2.0
+Pillow>=11
+scikit-learn>=1.5
+opencv-python-headless>=4.10
