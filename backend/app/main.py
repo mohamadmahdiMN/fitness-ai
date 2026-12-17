@@ -22,18 +22,20 @@ from __future__ import annotations
 
 import asyncio
 import uuid
+import os
 from datetime import date, timedelta
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .calculator import compute_all_metrics
 from .coach import coach_reply, stream_gemini
-from .config import get_settings
+from .config import REPO_DIR, get_settings
 from .cv import analyze_quality
 from .db import check_database, get_db, init_db, serialize
 from .models import (
@@ -73,6 +75,11 @@ from .security import create_access_token, get_current_user, hash_password, veri
 from .usda import UsdaNotConfigured, resolve_names, search_foods
 
 settings = get_settings()
+# Built SPA (npm run build). When present, FastAPI serves the whole app from one origin.
+STATIC_DIR = Path(os.getenv("STATIC_DIR", str(REPO_DIR / "dist"))).resolve()
+SPA_INDEX = STATIC_DIR / "index.html"
+# Paths owned by the backend that must never fall through to the SPA route.
+SPA_RESERVED = ("api/", "uploads/", "docs", "redoc", "openapi.json")
 
 app = FastAPI(title=settings.app_name, version=settings.version)
 app.add_middleware(
@@ -129,7 +136,9 @@ def health_payload() -> dict:
 
 
 @app.get("/")
-def root() -> dict:
+def root():
+    if SPA_INDEX.is_file():
+        return FileResponse(SPA_INDEX)
     return {"service": settings.app_name, "version": settings.version, "docs": "/docs"}
 
 
@@ -548,6 +557,23 @@ async def coach_ws(ws: WebSocket):
             await ws.send_json({"type": "done"})
     except WebSocketDisconnect:
         return
+
+
+# --------------------------------------------------- SPA fallback (production) --
+# Registered last so every API route, /health, /uploads and the coach WebSocket
+# above take precedence. Unknown non-API GETs get static files or index.html
+# so client-side routes (/coach, /report, …) deep-link correctly.
+if SPA_INDEX.is_file():
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def spa_fallback(full_path: str):
+        if full_path.startswith(SPA_RESERVED):
+            raise HTTPException(404, "Not found")
+        candidate = (STATIC_DIR / full_path).resolve()
+        if full_path and candidate.is_file() and candidate.is_relative_to(STATIC_DIR):
+            return FileResponse(candidate)
+        if full_path.startswith("assets/"):
+            raise HTTPException(404, "Not found")
+        return FileResponse(SPA_INDEX)
 
 
 if __name__ == "__main__":

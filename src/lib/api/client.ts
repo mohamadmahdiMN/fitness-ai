@@ -2,10 +2,15 @@ import type { ImageQualityMeta } from '@/lib/types';
 
 /**
  * FastAPI + PostgreSQL API client (the only data layer).
- * Base URL: VITE_API_URL (default http://localhost:8000 for local dev).
+ * Base URL: VITE_API_URL when set; same-origin in production builds (FastAPI
+ * serves the built SPA alongside /api, /uploads and the coach WebSocket);
+ * http://localhost:8000 in local dev (npm run dev).
  * Auth: our own JWT issued by POST /api/v1/auth/*, stored in localStorage.
  */
-export const apiBaseUrl = ((import.meta.env.VITE_API_URL ?? '').trim() || 'http://localhost:8000').replace(/\/$/, '');
+const configuredApiUrl = (import.meta.env.VITE_API_URL ?? '').trim();
+export const apiBaseUrl = (
+  configuredApiUrl || (import.meta.env.DEV ? 'http://localhost:8000' : '')
+).replace(/\/$/, '');
 
 export const isBackendConfigured = true;
 

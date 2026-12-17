@@ -25,7 +25,10 @@ export async function streamCoachViaSocket(
   timeoutMs = 20000,
 ): Promise<string | null> {
   const token = getAccessToken() ?? '';
-  const wsUrl = `${apiBaseUrl.replace(/^http/, 'ws')}/api/v1/coach/ws?token=${encodeURIComponent(token)}`;
+  // Same-origin deployment (FastAPI serves the SPA): derive wss/ws from the page URL.
+  const wsOrigin = apiBaseUrl.replace(/^http/, 'ws')
+    || `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}`;
+  const wsUrl = `${wsOrigin}/api/v1/coach/ws?token=${encodeURIComponent(token)}`;
 
   return new Promise((resolve) => {
     let settled = false;

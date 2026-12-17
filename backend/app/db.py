@@ -21,9 +21,18 @@ _engine = None
 _session_factory = None
 
 
+def _normalize_database_url(url: str) -> str:
+    """Accept hosted-Postgres URLs (Railway/Heroku style) and force the psycopg v3 driver."""
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://"):]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://"):]
+    return url
+
+
 def get_engine():
     global _engine, _session_factory
-    url = get_settings().database_url
+    url = _normalize_database_url(get_settings().database_url)
     if not url:
         return None
     if _engine is None:
